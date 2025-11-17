@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TH Köln Journey Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --card: #111827;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --accent-strong: rgba(99, 102, 241, 0.4);
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --success: #22c55e;
+      --radius-lg: 18px;
+      --radius-full: 999px;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Inter", sans-serif;
+      background: radial-gradient(circle at top, #111827, #020617 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .app-root {
+      width: 100%;
+      max-width: 1200px;
+      padding: 16px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ---------- LOGIN CARD ---------- */
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(135deg, #020617, #020617 40%, #111827 100%);
+      border-radius: 24px;
+      padding: 28px 26px 26px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -120px;
+      background: radial-gradient(
+        circle at top left,
+        rgba(94, 234, 212, 0.12),
+        transparent 55%
+      );
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.2);
+    }
+
+    .card h1 {
+      font-size: 26px;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .pill-info {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .pill-info span {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    label {
+      font-size: 13px;
+      display: block;
+      margin-bottom: 6px;
+      color: #d1d5db;
+    }
+
+    .input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        transform 0.1s ease-out;
+    }
+
+    .input::placeholder {
+      color: #6b7280;
+    }
+
+    .input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.5);
+      background: #020617;
+      transform: translateY(-1px);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 6px 0 4px;
+    }
+
+    .error {
+      font-size: 11px;
+      color: var(--danger);
+      margin-top: 2px;
+      min-height: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: radial-gradient(circle at 20% 0, #22c55e, #22c55e 8%, #6366f1);
+      color: white;
+      box-shadow: 0 14px 30px rgba(99, 102, 241, 0.5);
+      margin-top: 4px;
+      transition: transform 0.12s ease-out, box-shadow 0.12s ease-out,
+        filter 0.12s ease-out;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) translateZ(0);
+      box-shadow: 0 18px 40px rgba(129, 140, 248, 0.65);
+      filter: brightness(1.05);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 12px 24px rgba(79, 70, 229, 0.7);
+      filter: brightness(0.97);
+    }
+
+    .btn-secondary {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 3px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-secondary span {
+      font-size: 14px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ---------- DASHBOARD LAYOUT ---------- */
+    .dashboard {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .dash-shell {
+      background: rgba(15, 23, 42, 0.92);
+      border-radius: 24px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 540px;
+    }
+
+    @media (max-width: 900px) {
+      .dash-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dash-sidebar {
+      background: radial-gradient(circle at top, #020617, #020617 50%, #020617);
+      padding: 16px 16px 18px;
+      border-right: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .dash-main {
+      padding: 16px 18px 18px;
+      background: radial-gradient(circle at top left, #020617, #020617 60%, #020617);
+    }
+
+    .dash-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dash-title {
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+
+    .dash-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: var(--radius-full);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--muted);
+    }
+
+    .progress-ring {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      border: 2px dashed rgba(75, 85, 99, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.15), transparent);
+    }
+
+    .progress-ring-inner {
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.98);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      font-size: 12px;
+    }
+
+    .progress-ring-inner span {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-row .chip {
+      cursor: default;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #6b7280;
+      margin: 16px 2px 6px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav button {
+      border: none;
+      background: none;
+      text-align: left;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+        transform 0.08s ease-out;
+    }
+
+    .nav button span {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: #9ca3af;
+    }
+
+    .nav button.active {
+      background: var(--accent-soft);
+      color: #e5e7eb;
+      transform: translateX(1px);
+    }
+
+    .nav button:hover {
+      background: rgba(30, 64, 175, 0.4);
+      color: #e5e7eb;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(31, 41, 55, 0.9);
+      margin-top: 14px;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .logout-link {
+      cursor: pointer;
+      color: #fca5a5;
+      font-size: 11px;
+    }
+
+    .logout-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ---------- MAIN CONTENT ---------- */
+    .stage-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stage-title {
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+
+    .stage-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stage-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .stage-tags span {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--muted);
+    }
+
+    .stage-progress {
+      min-width: 190px;
+      max-width: 210px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: radial-gradient(circle at top, #020617, #020617 55%, #020617);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stage-progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 11px;
+    }
+
+    .progress-bar-outer {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(31, 41, 55, 0.9);
+      overflow: hidden;
+    }
+
+    .progress-bar-inner {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #4ade80, #22c55e);
+      width: 0%;
+      transition: width 0.2s ease-out;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 18px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 11px 11px 10px;
+      font-size: 12px;
+    }
+
+    .panel-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .panel-pill {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      color: var(--muted);
+    }
+
+    .tasks-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 10px;
+      transition: background 0.12s ease-out, transform 0.08s ease-out;
+      cursor: pointer;
+    }
+
+    .task-item:hover {
+      background: rgba(30, 64, 175, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .task-item.completed {
+      opacity: 0.7;
+    }
+
+    .task-item input[type="checkbox"] {
+      margin-top: 2px;
+      cursor: pointer;
+      accent-color: #22c55e;
+    }
+
+    .task-main {
+      flex: 1;
+    }
+
+    .task-title {
+      font-size: 12px;
+    }
+
+    .task-meta {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tag-row {
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(55, 65, 81, 0.95);
+      color: var(--muted);
+    }
+
+    .link-list {
+      list-style: none;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .link-list a {
+      color: #a5b4fc;
+      text-decoration: none;
+    }
+
+    .link-list a:hover {
+      text-decoration: underline;
+    }
+
+    .snippet {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .pill-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      margin-top: 4px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-small {
+      border-radius: 999px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      border-color: var(--accent);
+      color: #e5e7eb;
+    }
+
+    .custom-task-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .custom-task-row input {
+      flex: 1;
+      font-size: 11px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.96);
+      color: var(--text);
+      outline: none;
+    }
+
+    .custom-task-row input:focus {
+      border-color: var(--accent);
+    }
+
+    .footer-links {
+      margin-top: 10px;
+      font-size: 10px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .footer-links span {
+      opacity: 0.75;
+    }
+    /* Pre-Learning Page Layout */
+.prelearn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.prelearn-card {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(55, 65, 81, 0.9);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  transition: transform .15s ease-out, box-shadow .15s ease-out;
+}
+
+.prelearn-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+}
+
+.prelearn-card h3 {
+  margin-bottom: 8px;
+  font-size: 16px;
+  color: #e5e7eb;
+}
+
+.prelearn-card ul {
+  padding-left: 18px;
+}
+
+.prelearn-card li a {
+  color: #a5b4fc;
+  text-decoration: none;
+}
+
+.prelearn-card li a:hover {
+  text-decoration: underline;
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-root">
+    <!-- LOGIN VIEW -->
+    <div id="login-card" class="card">
+      <div class="card-content">
+        <div class="badge">
+          <div class="badge-dot"></div>
+          TH Köln · BIS Track Journey
+        </div>
+        <h1>TH Köln Journey Console</h1>
+        <p class="subtitle">
+          Private dashboard for your move from India → Gummersbach:
+          admissions, visa, finance, German number & arrival checklist.
+        </p>
+
+        <div class="pill-info">
+          <span><span class="pill-dot"></span> Role: Admin (You)</span>
+          <span>Target: Summer Intake 2026</span>
+          <span>Focus: BA · BI · Digital Strategy</span>
+        </div>
+
+        <div class="field">
+          <label for="username">Admin username</label>
+          <input
+            class="input"
+            id="username"
+            type="text"
+            placeholder="admin"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">Admin password</label>
+          <input
+            class="input"
+            id="password"
+            type="password"
+            placeholder="••••••••••••"
+            autocomplete="current-password"
+          />
+        </div>
+
+        <div class="hint">
+          Use demo credentials: <b>admin</b> / <b>thkoln2026!</b>
+        </div>
+        <div id="login-error" class="error"></div>
+
+        <button id="login-btn" class="btn-primary">
+          Enter dashboard
+          <span>→</span>
+        </button>
+
+        <button id="autofill-btn" class="btn-secondary">
+          <span>⚡</span> Autofill demo credentials
+        </button>
+
+        <div class="footer-note">
+          <span>Progress is saved locally on this device.</span>
+          <span>v1.0 · Offline ready</span>
+        </div>
+      </div>
+    </div>
+
+
+    
+    <!-- DASHBOARD VIEW -->
+
+    <div id="dashboard" class="dashboard">
+      <div class="dash-shell">
+        <!-- SIDEBAR -->
+        <aside class="dash-sidebar">
+          <div class="dash-top">
+            <div>
+              <div class="dash-title">TH Köln Journey</div>
+              <div class="dash-subtitle">Admin: Aswinraj (local)</div>
+            </div>
+            <div class="progress-ring">
+              <div class="progress-ring-inner">
+                <span id="overall-percent">0%</span>
+                <div style="font-size:10px;color:#9ca3af;margin-top:2px;">
+                  Overall
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pill-row">
+            <div class="chip">Goal: BA / BI fresher</div>
+            <div class="chip">Next: Strategy / Digital Transformation</div>
+          </div>
+
+          <div class="nav-section-title">Journey stages</div>
+          <nav class="nav" id="nav-stages">
+            <button id="nav-prelearning" class="nav-btn">
+  Pre-Learning Videos
+  <span>▶</span>
+</button>
+
+            <!-- buttons generated by JS -->
+          </nav>
+
+          <div class="nav-section-title">Quick stats</div>
+          <div class="pill-row">
+            <div class="chip">Visa · Finance · Housing</div>
+            <div class="chip">German A1 in progress</div>
+          </div>
+
+          <div class="sidebar-footer">
+            <span>Data stored: browser localStorage</span>
+            <span class="logout-link" id="logout-btn">Log out</span>
+          </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="dash-main">
+          <header class="stage-header">
+            <div>
+              <div id="stage-title" class="stage-title">
+                <!-- JS -->
+              </div>
+              <div id="stage-meta" class="stage-meta"></div>
+              <div id="stage-tags" class="stage-tags"></div>
+            </div>
+            <div class="stage-progress">
+              <div class="stage-progress-label">
+                <span>Stage progress</span>
+                <span id="stage-count">0 / 0</span>
+              </div>
+              <div class="progress-bar-outer">
+                <div id="stage-bar" class="progress-bar-inner"></div>
+              </div>
+              <div class="snippet" style="margin-top:6px;">
+                Tip: Mark tasks as done when <b>documents are fully prepared</b>
+                or actions are <b>actually completed</b>.
+              </div>
+            </div>
+          </header>
+
+          <section class="cards-grid">
+            <!-- LEFT PANEL: CHECKLIST -->
+            <div class="card-panel">
+              <div class="panel-title-row">
+                <div class="panel-title">Action checklist</div>
+                <div class="panel-pill" id="panel-pill-label"></div>
+              </div>
+              <ul id="tasks-list" class="tasks-list">
+                <!-- tasks populated by JS -->
+              </ul>
+
+              <div class="custom-task-row">
+                <input
+                  id="custom-task-input"
+                  type="text"
+                  placeholder="Add custom task for this stage…"
+                />
+                <button id="add-task-btn" class="btn-small">Add</button>
+              </div>
+            </div>
+
+            <!-- RIGHT PANEL: GUIDES & LINKS -->
+            <div class="card-panel">
+              <div class="panel-title-row">
+                <div class="panel-title">Guides & quick links</div>
+                <div class="panel-pill">Learning · How-to</div>
+              </div>
+              <div id="guides-content">
+                <!-- populated by JS -->
+              </div>
+
+              <div class="footer-links">
+                <span>Use this with: Notion · Excel · GitHub Pages</span>
+              </div>
+            </div>
+          </section>
+          <!-- =========================
+     NEW PAGE: PRE-LEARNING VIDEO HUB
+     ========================= -->
+<div id="prelearning-page" style="display:none; padding:10px;">
+  <h1 style="font-size:22px; margin-bottom:10px;">📚 Pre-Learning Video Hub</h1>
+  <p style="color:#9ca3af; margin-bottom:15px;">
+    These videos help you understand the basics before starting your Master’s at TH Köln.
+    (Optional but highly recommended.)
+  </p>
+
+  <div class="prelearn-grid">
+    <!-- Each module card -->
+    
+    <div class="prelearn-card">
+      <h3>EAM – Enterprise Architecture</h3>
+      <ul>
+        <li><a href="https://www.youtube.com/watch?v=7SE64sUO19I" target="_blank">TOGAF explained in 5 minutes</a></li>
+        <li><a href="https://www.youtube.com/playlist?list=PLpbP0aq5pFIct5DhVChaB79ean7t-8nc6" target="_blank">TOGAF Playlist</a></li>
+      </ul>
+    </div>
+
+    <div class="prelearn-card">
+      <h3>BPM – Business Process Management</h3>
+      <ul>
+        <li><a href="https://www.youtube.com/watch?v=Eutdbh03W5k" target="_blank">BPMN Full Beginner Tutorial</a></li>
+        <li><a href="https://www.youtube.com/watch?v=7_OWoVRUXXo" target="_blank">BPMN 2.0 in a Nutshell</a></li>
+      </ul>
+    </div>
+
+    <div class="prelearn-card">
+      <h3>Requirements Engineering</h3>
+      <ul>
+        <li><a href="https://www.youtube.com/watch?v=qNU8phLbhQk" target="_blank">Intro to Requirements Engineering</a></li>
+        <li><a href="https://www.youtube.com/playlist?list=PLfg1Sl1uMu0aYkdUpt490bxAAhzZKMOSg" target="_blank">RE Fundamentals – Playlist</a></li>
+      </ul>
+    </div>
+
+    <div class="prelearn-card">
+      <h3>Process Mining (PMI)</h3>
+      <ul>
+        <li><a href="https://www.youtube.com/watch?v=hv1OrfhSwnc" target="_blank">Celonis Process Mining – Intro</a></li>
+        <li><a href="https://www.youtube.com/watch?v=aHbHQ6caJoU" target="_blank">Process Mining 360° Overview</a></li>
+      </ul>
+    </div>
+
+    <div class="prelearn-card">
+      <h3>IT Strategy (ITSTR)</h3>
+      <ul>
+        <li><a href="https://www.youtube.com/watch?v=VxIZHL6kB4E" target="_blank">What is IT Strategy?</a></li>
+      </ul>
+    </div>
+
+    <div class="prelearn-card">
+      <h3>Data Science & Ethics (DSE)</h3>
+      <ul>
+        <li><a href="https://www.youtube.com/watch?v=mA4gypAiRYU" target="_blank">Data Science Ethics in 6 Mins</a></li>
+        <li><a href="https://www.youtube.com/watch?v=HuNR4xTYPAU" target="_blank">Ethical Issues in Data Science</a></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------------- CONFIG -----------------
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "thkoln2026!";
+    const STORAGE_KEY = "th_koln_journey_v1";
+
+    // Journey stages with tasks & guide text
+    const STAGES = [
+      {
+        id: "now",
+        title: "Now – Before Offer (India)",
+        meta: "You already applied on 15 Oct 2025 for Summer intake. Focus: skills, documents, and German basics.",
+        label: "Docs · Skills · German",
+        tags: ["India stage", "Pre-offer", "Skills + documents"],
+        tasks: [
+          {
+            id: "passport-aps",
+            text: "Verify passport validity (≥ 2029) and keep APS original + copies ready",
+            info: "Scan and store in a secure cloud folder + a pen drive.",
+            tags: ["Documents", "High priority"]
+          },
+          {
+            id: "transcripts",
+            text: "Collect degree certificate, consolidated mark sheets, and translation (if needed)",
+            info: "Make 2–3 notarized sets if required by consulate.",
+            tags: ["Documents"]
+          },
+          {
+            id: "german-a1",
+            text: "Start/continue German A1 (daily 15–30 min via app or course)",
+            info: "Focus on introductions, basic questions, directions, supermarket terms.",
+            tags: ["German", "Soft skills"]
+          },
+          {
+            id: "pre-master-roadmap",
+            text: "Follow the 8-week TH Köln pre-master roadmap (BPM, RE, EAM, Process Mining, BI, etc.)",
+            info: "Keep notes in Notion for BA/BI concepts.",
+            tags: ["Academics", "BA/BI"]
+          },
+          {
+            id: "scan-pdf",
+            text: "Scan all key documents into clean PDF files (< 2 MB each)",
+            info: "Name scheme: LASTNAME_DocumentType_YYYY.pdf",
+            tags: ["Documents", "Digital"]
+          }
+        ],
+        guides: {
+          snippet:
+            "This stage is about making you ‘visa-ready’ and ‘job-ready’ at the same time. Finish your BA/BI basics and German A1 while keeping every document digitised & organised.",
+          links: [
+            {
+              label: "German A1 basics – DW Nicos Weg (free)",
+              url: "https://learngerman.dw.com/en/overview"
+            },
+            {
+              label: "Business Analysis fundamentals – Coursera",
+              url: "https://www.coursera.org/search?query=business%20analysis%20foundations"
+            },
+            {
+              label: "Power BI + SQL for BI – freeCodeCamp / YouTube",
+              url: "https://www.youtube.com/results?search_query=power+bi+full+course+freecodecamp"
+            }
+          ]
+        }
+      },
+      {
+        id: "offer",
+        title: "After Offer – University & Finance Setup",
+        meta: "Once you get the TH Köln admission letter, lock in your seat and set up your finances.",
+        label: "Offer · Blocked account",
+        tags: ["Offer letter", "Finance", "University portal"],
+        tasks: [
+          {
+            id: "accept-offer",
+            text: "Accept admission offer in TH Köln / CaMS portal and download official PDF",
+            info: "Save multiple copies and print 2–3 sets.",
+            tags: ["Offer", "University"]
+          },
+          {
+            id: "blocked-account-open",
+            text: "Open blocked account (Fintiba / Expatrio / Coracle) with required annual amount",
+            info: "Check latest blocked amount on provider website; follow their checklist.",
+            tags: ["Finance", "Blocked account"]
+          },
+          {
+            id: "monthly-transfer-setup",
+            text: "Plan monthly transfer from Indian bank → blocked account",
+            info: "Enable international transfers, understand SWIFT charges & exchange rates.",
+            tags: ["Finance", "Bank"]
+          },
+          {
+            id: "health-insurance",
+            text: "Choose German public health insurance (e.g., TK / AOK / DAK) for student tariff",
+            info: "Most providers offer online sign-up and confirmation letter for visa.",
+            tags: ["Health insurance"]
+          },
+          {
+            id: "uni-emails",
+            text: "Create a dedicated folder for university emails & deadlines",
+            info: "Use labels like: TH Köln, Visa, Housing, Flights.",
+            tags: ["Organisation"]
+          }
+        ],
+        guides: {
+          snippet:
+            "Treat your offer like a project. Update your checklist the same day you complete each action. Finance and insurance proofs are critical for visa approval.",
+          links: [
+            {
+              label: "Fintiba blocked account (official)",
+              url: "https://www.fintiba.com"
+            },
+            {
+              label: "Expatrio blocked account (official)",
+              url: "https://www.expatrio.com"
+            },
+            {
+              label: "Techniker Krankenkasse student info",
+              url: "https://www.tk.de/en"
+            }
+          ]
+        }
+      },
+      {
+        id: "visa",
+        title: "Visa Stage – German Consulate Preparation",
+        meta: "Prepare for your national visa appointment: documents, interview answers, and proofs.",
+        label: "Visa file · Interview",
+        tags: ["Visa", "Documents", "Consulate"],
+        tasks: [
+          {
+            id: "visa-appointment",
+            text: "Book German national visa appointment for studies at nearest consulate/VFS",
+            info: "Screenshot confirmation and keep email safe.",
+            tags: ["Visa", "High priority"]
+          },
+          {
+            id: "visa-docs-file",
+            text: "Prepare full visa file: offer letter, blocked account confirmation, APS, academic proofs",
+            info: "Make 2 sets, plus a soft copy backup in drive.",
+            tags: ["Visa", "Documents"]
+          },
+          {
+            id: "visa-motivation",
+            text: "Prepare answers: why TH Köln, why BIS track, career plan (BA/BI → Strategy/Digital Transformation)",
+            info: "Use your Motivation Letter points, keep answers honest & structured.",
+            tags: ["Interview", "Career story"]
+          },
+          {
+            id: "accommodation-proof",
+            text: "Collect temporary accommodation proof (student dorm / shared flat / hotel booking)",
+            info: "Even a cancellable booking is helpful for visa in some cases.",
+            tags: ["Housing"]
+          },
+          {
+            id: "finance-proof-local",
+            text: "Keep Indian bank statements, education loan (if any), and family income proofs ready",
+            info: "Shows additional financial stability.",
+            tags: ["Finance"]
+          }
+        ],
+        guides: {
+          snippet:
+            "Imagine the visa officer as someone checking: ‘Is this student serious, financially stable, and clear about their plan?’ Your documents and answers should say a confident ‘yes’.",
+          links: [
+            {
+              label: "German Missions in India – Student Visa",
+              url: "https://india.diplo.de/in-en/service/visa/-/2553140"
+            },
+            {
+              label: "General student visa checklist (official)",
+              url: "https://www.auswaertiges-amt.de/en/visa-service/visabestimmungen-node"
+            }
+          ]
+        }
+      },
+      {
+        id: "post-visa",
+        title: "Post Visa – Flights, Packing & Final Steps",
+        meta: "Once the visa is stamped, secure flights, fees, and packing for your first months.",
+        label: "Flights · Packing",
+        tags: ["Flights", "Packing", "Fees"],
+        tasks: [
+          {
+            id: "book-flights",
+            text: "Book flight ticket to Germany (arrival 1–2 weeks before orientation, near Cologne/Bonn)",
+            info: "Consider baggage allowance & rebooking options.",
+            tags: ["Flights"]
+          },
+          {
+            id: "semester-fee",
+            text: "Pay TH Köln semester contribution within deadline",
+            info: "Save payment confirmation for enrolment and travel.",
+            tags: ["University", "Fees"]
+          },
+          {
+            id: "packing",
+            text: "Pack essentials: docs folder, medicines, power adapters, winter-ready clothes, basic kitchen items",
+            info: "Keep one small set of clothes in cabin baggage.",
+            tags: ["Packing"]
+          },
+          {
+            id: "bank-forex",
+            text: "Arrange initial euros in cash + forex/travel card for first month",
+            info: "Emergency money until blocked account + German bank are active.",
+            tags: ["Finance"]
+          },
+          {
+            id: "digital-backup",
+            text: "Backup all key files to cloud (Drive/OneDrive) and a USB drive",
+            info: "Include passport, visa, insurance, admission, APS, etc.",
+            tags: ["Digital safety"]
+          }
+        ],
+        guides: {
+          snippet:
+            "From this point, your main risk is forgetting something important in India. Let the checklist think for you, and you just follow it.",
+          links: [
+            {
+              label: "Student packing list for Germany (blogs)",
+              url: "https://www.google.com/search?q=packing+list+for+students+in+germany"
+            }
+          ]
+        }
+      },
+      {
+        id: "arrival",
+        title: "Arrival in Germany – First 2–4 Weeks",
+        meta: "Handle legal formalities: Anmeldung, bank, residence permit, blocked account activation.",
+        label: "City · Bank · Residence",
+        tags: ["Arrival", "Anmeldung", "Residence permit"],
+        tasks: [
+          {
+            id: "anmeldung",
+            text: "Do city registration (Anmeldung) at Bürgeramt",
+            info: "Bring rental contract + landlord confirmation; book slot online if needed.",
+            tags: ["Legal", "High priority"]
+          },
+          {
+            id: "german-bank",
+            text: "Open German current account (e.g., N26, Commerzbank, Sparkasse) for daily use",
+            info: "Link this account to your blocked account for monthly payouts.",
+            tags: ["Bank", "Finance"]
+          },
+          {
+            id: "blocked-account-activation",
+            text: "Activate blocked account payout to your German bank (monthly allowance)",
+            info: "Submit necessary documents to your blocked account provider.",
+            tags: ["Finance", "Blocked account"]
+          },
+          {
+            id: "german-phone",
+            text: "Get German SIM card + phone number",
+            info: "Prepaid options: Lidl, Aldi, O2, Vodafone, Telekom; needed for TANs and official communication.",
+            tags: ["Phone", "Essential"]
+          },
+          {
+            id: "residence-permit",
+            text: "Book appointment for residence permit (Aufenthaltstitel) and prepare documents",
+            info: "Use Anmeldung, health insurance, enrolment, biometric photo.",
+            tags: ["Legal"]
+          }
+        ],
+        guides: {
+          snippet:
+            "Your first month in Germany is mostly about becoming ‘visible’ in the system: address registered, bank active, phone number, residence permit in progress.",
+          links: [
+            {
+              label: "Anmeldung – city registration guide",
+              url: "https://www.google.com/search?q=anmeldung+germany+guide"
+            },
+            {
+              label: "Opening a bank account in Germany (student guides)",
+              url: "https://www.google.com/search?q=bank+account+for+students+in+germany"
+            }
+          ]
+        }
+      },
+      {
+        id: "semester-start",
+        title: "Semester Start – TH Köln & Career Launch",
+        meta: "Set yourself up for BA/BI fresher roles and future Strategy/Digital Transformation roles.",
+        label: "Studies · Werkstudent · Career",
+        tags: ["Studies", "Career", "BA/BI"],
+        tasks: [
+          {
+            id: "orientation",
+            text: "Attend TH Köln orientation day(s) at Gummersbach campus",
+            info: "Note exam rules, module registration, and important emails.",
+            tags: ["University"]
+          },
+          {
+            id: "module-registration",
+            text: "Register for modules: BIS track, guided projects, Process Mining/BI focused courses",
+            info: "Align with BA/BI career + future Strategy/Digital Transformation.",
+            tags: ["Academics"]
+          },
+          {
+            id: "werkstudent-search",
+            text: "Start applying for Werkstudent roles in BA/BI/IT-Consulting",
+            info: "Target Cologne/Bonn/Düsseldorf region; customize CV + LinkedIn.",
+            tags: ["Career", "Jobs"]
+          },
+          {
+            id: "portfolio-update",
+            text: "Update LinkedIn, GitHub, and Notion portfolio with TH Köln and key projects",
+            info: "Highlight Pay Dart, guided projects, and analytics dashboards.",
+            tags: ["Branding"]
+          },
+          {
+            id: "career-plan",
+            text: "Document 2-year career plan: BA/BI fresher → Strategy Analyst / Digital Transformation roles",
+            info: "Track skills: consulting frameworks, stakeholder management, advanced analytics.",
+            tags: ["Career path", "Planning"]
+          }
+        ],
+        guides: {
+          snippet:
+            "From day 1 at TH Köln, think like a consultant-in-training: choose modules and projects that show ‘I can understand business + data + technology and drive change’.",
+          links: [
+            {
+              label: "Werkstudent job search – Indeed",
+              url: "https://de.indeed.com/Werkstudent-Business-Analyst-Jobs"
+            },
+            {
+              label: "Werkstudent job search – LinkedIn",
+              url: "https://www.linkedin.com/jobs/search/?keywords=werkstudent%20business%20intelligence"
+            }
+          ]
+        }
+      }
+    ];
+
+    // ---------------- STATE -----------------
+    let state = {
+      activeStageId: STAGES[0].id,
+      completed: {} // { stageId: { taskId: true/false } }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(state, parsed);
+        }
+      } catch (e) {
+        console.warn("Could not load state", e);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ---------------- LOGIN -----------------
+    const loginCard = document.getElementById("login-card");
+    const dashboard = document.getElementById("dashboard");
+    const loginBtn = document.getElementById("login-btn");
+    const autofillBtn = document.getElementById("autofill-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const loginError = document.getElementById("login-error");
+
+    function showDashboard() {
+      loginCard.style.display = "none";
+      dashboard.style.display = "block";
+    }
+
+    function showLogin() {
+      dashboard.style.display = "none";
+      loginCard.style.display = "block";
+    }
+
+    loginBtn.addEventListener("click", () => {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value;
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        loginError.textContent = "";
+        showDashboard();
+        saveState();
+      } else {
+        loginError.textContent = "Invalid username or password.";
+      }
+    });
+
+    autofillBtn.addEventListener("click", () => {
+      document.getElementById("username").value = ADMIN_USER;
+      document.getElementById("password").value = ADMIN_PASS;
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      showLogin();
+    });
+
+    // ---------------- DASHBOARD RENDER -----------------
+    const navStages = document.getElementById("nav-stages");
+    const stageTitle = document.getElementById("stage-title");
+    const stageMeta = document.getElementById("stage-meta");
+    const stageTags = document.getElementById("stage-tags");
+    const stageBar = document.getElementById("stage-bar");
+    const stageCount = document.getElementById("stage-count");
+    const tasksList = document.getElementById("tasks-list");
+    const panelPillLabel = document.getElementById("panel-pill-label");
+    const guidesContent = document.getElementById("guides-content");
+    const customTaskInput = document.getElementById("custom-task-input");
+    const addTaskBtn = document.getElementById("add-task-btn");
+    const overallPercentEl = document.getElementById("overall-percent");
+
+    function getStageById(id) {
+      return STAGES.find((s) => s.id === id);
+    }
+
+    function ensureStageCompletionState(stageId) {
+      if (!state.completed[stageId]) {
+        state.completed[stageId] = {};
+      }
+    }
+
+    function calcStageProgress(stage) {
+      ensureStageCompletionState(stage.id);
+      const completedMap = state.completed[stage.id];
+      const total = stage.tasks.length;
+      const completed = stage.tasks.filter((t) => completedMap[t.id]).length;
+      const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+      return { total, completed, percent };
+    }
+
+    function calcOverallProgress() {
+      let total = 0;
+      let done = 0;
+      STAGES.forEach((stage) => {
+        ensureStageCompletionState(stage.id);
+        total += stage.tasks.length;
+        done += stage.tasks.filter((t) => state.completed[stage.id][t.id]).length;
+      });
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+      return { total, done, percent };
+    }
+
+    function renderNav() {
+      navStages.innerHTML = "";
+      STAGES.forEach((stage) => {
+        const { completed, total, percent } = calcStageProgress(stage);
+        const btn = document.createElement("button");
+        btn.textContent = stage.title;
+        if (stage.id === state.activeStageId) btn.classList.add("active");
+
+        const span = document.createElement("span");
+        span.textContent = `${completed}/${total}`;
+        btn.appendChild(span);
+
+        btn.addEventListener("click", () => {
+          state.activeStageId = stage.id;
+          saveState();
+          renderAll();
+        });
+
+        navStages.appendChild(btn);
+      });
+    }
+
+    function renderStage() {
+      const stage = getStageById(state.activeStageId);
+      if (!stage) return;
+
+      stageTitle.textContent = stage.title;
+      stageMeta.textContent = stage.meta;
+
+      stageTags.innerHTML = "";
+      stage.tags.forEach((t) => {
+        const span = document.createElement("span");
+        span.textContent = t;
+        stageTags.appendChild(span);
+      });
+
+      const { completed, total, percent } = calcStageProgress(stage);
+      stageCount.textContent = `${completed} / ${total}`;
+      stageBar.style.width = percent + "%";
+      panelPillLabel.textContent = stage.label;
+
+      tasksList.innerHTML = "";
+      ensureStageCompletionState(stage.id);
+
+      stage.tasks.forEach((task) => {
+        const li = document.createElement("li");
+        li.className = "task-item";
+        if (state.completed[stage.id][task.id]) {
+          li.classList.add("completed");
+        }
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = !!state.completed[stage.id][task.id];
+        checkbox.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.completed[stage.id][task.id] = checkbox.checked;
+          saveState();
+          renderAll();
+        });
+
+        const main = document.createElement("div");
+        main.className = "task-main";
+
+        const title = document.createElement("div");
+        title.className = "task-title";
+        title.textContent = task.text;
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+        meta.textContent = task.info || "";
+
+        const tagRow = document.createElement("div");
+        tagRow.className = "tag-row";
+        (task.tags || []).forEach((tg) => {
+          const span = document.createElement("span");
+          span.className = "tag";
+          span.textContent = tg;
+          tagRow.appendChild(span);
+        });
+
+        main.appendChild(title);
+        main.appendChild(meta);
+        if (task.tags && task.tags.length) main.appendChild(tagRow);
+
+        li.appendChild(checkbox);
+        li.appendChild(main);
+
+        li.addEventListener("click", () => {
+          checkbox.checked = !checkbox.checked;
+          state.completed[stage.id][task.id] = checkbox.checked;
+          saveState();
+          renderAll();
+        });
+
+        tasksList.appendChild(li);
+      });
+
+      // Guides & links
+      guidesContent.innerHTML = "";
+      const snippet = document.createElement("div");
+      snippet.className = "snippet";
+      snippet.textContent = stage.guides.snippet;
+      guidesContent.appendChild(snippet);
+
+      const pill = document.createElement("div");
+      pill.className = "pill-inline";
+      const dot = document.createElement("div");
+      dot.className = "status-dot";
+      const spanText = document.createElement("span");
+      spanText.textContent =
+        "Use this stage to minimise last-minute stress.";
+      pill.appendChild(dot);
+      pill.appendChild(spanText);
+      guidesContent.appendChild(pill);
+
+      const ul = document.createElement("ul");
+      ul.className = "link-list";
+      stage.guides.links.forEach((link) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = link.label;
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      guidesContent.appendChild(ul);
+    }
+
+    function renderOverall() {
+      const { percent } = calcOverallProgress();
+      overallPercentEl.textContent = percent + "%";
+    }
+
+    function renderAll() {
+      renderNav();
+      renderStage();
+      renderOverall();
+    }
+
+    // Add custom task
+    addTaskBtn.addEventListener("click", () => {
+      const text = customTaskInput.value.trim();
+      if (!text) return;
+      const stage = getStageById(state.activeStageId);
+      const id = "custom_" + Date.now();
+      stage.tasks.push({
+        id,
+        text,
+        info: "Custom task added by you.",
+        tags: ["Custom"]
+      });
+      customTaskInput.value = "";
+      saveState();
+      renderAll();
+    });
+
+    // ---------------- INIT -----------------
+    loadState();
+    // auto-show dashboard if user logged in previously? keep login for safety
+    showLogin();
+    renderAll();
+    // --- PAGE SWITCHING ---
+const learningBtn = document.getElementById("nav-prelearning");
+const dashboardMain = document.querySelector(".dash-main");
+const preLearningPage = document.getElementById("prelearning-page");
+
+learningBtn.addEventListener("click", () => {
+  // Hide default dashboard
+  dashboardMain.style.display = "none";
+  
+  // Show pre-learning page
+  preLearningPage.style.display = "block";
+});
+
+// When user clicks any stage button, return dashboard main view
+document.querySelectorAll("#nav-stages button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    preLearningPage.style.display = "none";
+    dashboardMain.style.display = "block";
+  });
+});
+
+  </script>
+</body>
+</html>
